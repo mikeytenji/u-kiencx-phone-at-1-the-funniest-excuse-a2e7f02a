@@ -1,21 +1,50 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
-// Phone at 1%: The Funniest Excuse - one funny line in the dying phone's voice.
-const line =
+// The joke, told by the phone itself: everything else in the house got
+// charged first, and the phone still carries the owner's whole life at 1%.
+const excuse =
   "The toothbrush got the outlet. The earbuds got 100%. I got 1% and your entire life.";
 
-// Gate check before writing: UTF-8 entry.txt must hold 1-140 characters,
-// not only whitespace, on a single line.
-const hasLineBreak =
-  line.includes(String.fromCharCode(10)) || line.includes(String.fromCharCode(13));
-if (line.trim().length === 0 || line.length < 1 || line.length > 140 || hasLineBreak) {
-  throw new Error("entry line must be one line of 1-140 characters, not only whitespace");
+const NEWLINE = String.fromCharCode(10);
+const CARRIAGE_RETURN = String.fromCharCode(13);
+
+// The bounty accepts a single line of 1 to 140 characters. Refuse to write
+// anything that would break that rule instead of emitting a bad entry.
+function checkExcuse(text: string): void {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) {
+    throw new Error("excuse must not be blank");
+  }
+  if (text.length < 1 || text.length > 140) {
+    throw new Error("excuse must be between 1 and 140 characters");
+  }
+  if (text.includes(NEWLINE) || text.includes(CARRIAGE_RETURN)) {
+    throw new Error("excuse must stay on one line");
+  }
+  // Edge whitespace would waste characters from the 140 budget and look
+  // sloppy on the board, so treat it as a mistake worth failing loudly on.
+  if (text !== trimmed) {
+    throw new Error("excuse must not start or end with whitespace");
+  }
 }
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR
-  ? resolve(process.env.MAKEFUN_OUTPUT_DIR)
-  : "/output";
+// make.fun points MAKEFUN_OUTPUT_DIR at the folder it collects from. When
+// the variable is absent (local runs outside the harness) fall back to the
+// conventional /output location. Relative values are anchored to the
+// current working directory so the destination is never ambiguous.
+function pickOutputFolder(): string {
+  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
+  if (fromEnv && fromEnv.trim().length > 0) {
+    return resolve(fromEnv);
+  }
+  return resolve("/output");
+}
 
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(resolve(outputDir, "entry.txt"), line + String.fromCharCode(10), "utf8");
+checkExcuse(excuse);
+
+const folder = pickOutputFolder();
+mkdirSync(folder, { recursive: true });
+
+const destination = join(folder, "entry.txt");
+writeFileSync(destination, excuse + NEWLINE, "utf8");

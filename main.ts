@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 // Phone at 1%: The Funniest Excuse - one funny line in the dying phone's voice.
 const line =
-  "Blame the QR-code menu at lunch. I burned my last percent so you could read about soup.";
+  "The toothbrush got the outlet. The earbuds got 100%. I got 1% and your entire life.";
 
 // Gate check before writing: UTF-8 entry.txt must hold 1-140 characters,
 // not only whitespace, on a single line.

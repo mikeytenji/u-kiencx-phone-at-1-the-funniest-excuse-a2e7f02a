@@ -1,10 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-// The joke, told by the phone itself: everything else in the house got
-// charged first, and the phone still carries the owner's whole life at 1%.
+// The phone explains its own death: its final percent went on proving
+// humanity to a captcha, on behalf of a car that needs no driver at all.
 const excuse =
-  "The toothbrush got the outlet. The earbuds got 100%. I got 1% and your entire life.";
+  "Blame the captcha. I burned my last percent picking out traffic lights for a self-driving car.";
 
 const NEWLINE = String.fromCharCode(10);
 const CARRIAGE_RETURN = String.fromCharCode(13);
